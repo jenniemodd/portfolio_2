@@ -30,3 +30,26 @@ test.describe('Kontaktformulär', () => {
     await expect(page.getByText('Fyll i ditt namn.')).toBeHidden()
   })
 })
+
+  test('skickar formuläret och visar ett tack', async ({ page }) => {
+    // Fånga upp alla anrop till Formspree och svara med "det gick bra"
+    await page.route('**/formspree.io/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
+      })
+    })
+
+    // Fyll i alla fält
+    await page.getByLabel('Namn').fill('Testa Testsson')
+    await page.getByLabel('E-post').fill('test@exempel.se')
+    await page.getByLabel('Telefon').fill('070-123 45 67')
+    await page.getByLabel('Ämne').fill('Ny hemsida')
+    await page.getByLabel('Vad har du på hjärtat?').fill('Hej! Jag vill ha hjälp.')
+
+    await page.getByRole('button', { name: 'Skicka meddelande' }).click()
+
+    // Tack-vyn ska visas
+    await expect(page.getByText('Ditt meddelande är skickat.')).toBeVisible()
+  })
