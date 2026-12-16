@@ -2,16 +2,19 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Kontaktformulär', () => {
   // Körs före varje test i den här gruppen
-  test.beforeEach(async ({ page }) => {
+    test.beforeEach(async ({ page }) => {
     // Mocka Formspree för alla tester, så att inga riktiga mejl skickas
     await page.route('**/formspree.io/**', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ ok: true }),
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers': '*',
+        },
+                body: JSON.stringify({ ok: true, next: 'https://formspree.io/thanks' }),
       })
     })
-
     await page.goto('/')
   })
 
