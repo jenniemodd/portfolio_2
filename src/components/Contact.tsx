@@ -59,8 +59,10 @@ function Contact() {
       errors.email = "Ange en giltig e-postadress."
     }
 
-    if (!formData.phone.trim()) {
+       if (!formData.phone.trim()) {
       errors.phone = "Fyll i ditt telefonnummer."
+    } else if (!/^[0-9\s+\-()]{7,}$/.test(formData.phone)) {
+      errors.phone = "Ange ett giltigt telefonnummer."
     }
 
     if (!formData.subject.trim()) {
