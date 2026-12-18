@@ -247,10 +247,9 @@ Nu godkänns bara siffror, mellanslag, `+`, `-` och parenteser, med minst sju te
 
 ### Varför Playwright
 
-Jag valde Playwright framför Cypress av tre skäl:
+I Videon så missade jag nämna varför jag valde Playwright framför Cypress. Hoppas det funkar att jag kompletterar med information här.
 
 - Det har stöd för TypeScript direkt, utan extra konfiguration.
-- Det väntar automatiskt på att element ska dyka upp. Jag behöver inga fasta pauser, som gör tester långsamma och opålitliga.
 - Mocking av nätverksanrop är inbyggt med `page.route`, vilket behövdes för Formspree.
 
 UI-läget gör det också lätt att se vad som händer i varje steg och varför ett test misslyckas.
