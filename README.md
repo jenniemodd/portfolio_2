@@ -179,6 +179,96 @@ Du behöver ha Node.js och npm installerat.
 
 Byt ut `<repository-url>` och `<project-folder>` mot projektets faktiska värden.
 
+## Testning
+
+Projektet har end-to-end-tester (E2E) skrivna i Playwright. Testerna öppnar sidan i en riktig webbläsare och gör det en användare gör: klickar, fyller i fält och kontrollerar att rätt saker visas.
+
+### Köra testerna
+
+Installera Playwrights webbläsare första gången:
+
+```bash
+npx playwright install
+```
+
+Kör alla tester:
+
+```bash
+npm run test:e2e
+```
+
+Kör testerna i Playwrights UI-läge, där varje steg går att följa:
+
+```bash
+npx playwright test --ui
+```
+
+Kör ESLint:
+
+```bash
+npm run lint
+```
+
+Playwright startar utvecklingsservern automatiskt via `webServer` i `playwright.config.ts`.
+
+### Tester
+
+Sju tester i två användarflöden, varav tre negativa fall.
+
+| Fil | Flöde | Test | Typ |
+| --- | --- | --- | --- |
+| `e2e/contact.spec.ts` | Kontaktformulär | Visar felmeddelanden när formuläret skickas tomt | Negativt |
+| `e2e/contact.spec.ts` | Kontaktformulär | Visar fel vid ogiltig e-postadress | Negativt |
+| `e2e/contact.spec.ts` | Kontaktformulär | Tar bort felmeddelandet när användaren börjar skriva | Positivt |
+| `e2e/contact.spec.ts` | Kontaktformulär | Skickar formuläret och visar ett tack | Positivt |
+| `e2e/contact.spec.ts` | Kontaktformulär | Visar fel vid ogiltigt telefonnummer | Negativt |
+| `e2e/projects.spec.ts` | Projektfilter | Visar bara projekt i vald kategori | Positivt |
+| `e2e/projects.spec.ts` | Projektfilter | Visar alla projekt igen efter "Rensa val" | Positivt |
+
+Ett positivt fall testar att något fungerar när användaren gör rätt. Ett negativt fall testar att sidan säger ifrån med rätt felmeddelande när användaren gör fel.
+
+I `contact.spec.ts` körs en `beforeEach` före varje test. Den laddar startsidan och mockar Formspree med `page.route`, så att inga riktiga mejl skickas. Varje test börjar då från samma läge och är oberoende av de andra.
+
+Testerna hittar element med `getByRole` och `getByLabel`, alltså på samma sätt som en skärmläsare. Det fungerar eftersom formuläret och filtret redan har labels och aria-attribut.
+
+### Buggen som testerna hittade
+
+Testet *Visar fel vid ogiltigt telefonnummer* blev rött. Telefonfältet kontrollerade bara att det inte var tomt, så formuläret gick att skicka med till exempel "abc" som telefonnummer.
+
+Jag rättade det i `validateForm` i `Contact.tsx` med en kontroll av formatet:
+
+```ts
+} else if (!/^[0-9\s+\-()]{7,}$/.test(formData.phone)) {
+  errors.phone = "Ange ett giltigt telefonnummer."
+}
+```
+
+Nu godkänns bara siffror, mellanslag, `+`, `-` och parenteser, med minst sju tecken. Efter rättningen blev alla sju testerna gröna, både lokalt och i GitHub Actions.
+
+### Varför Playwright
+
+I Videon så missade jag nämna varför jag valde Playwright framför Cypress. Hoppas det funkar att jag kompletterar med information här.
+
+- Det har stöd för TypeScript direkt, utan extra konfiguration.
+- Mocking av nätverksanrop är inbyggt med `page.route`, vilket behövdes för Formspree.
+
+UI-läget gör det också lätt att se vad som händer i varje steg och varför ett test misslyckas.
+
+### Kvalitetssäkring
+
+Jag använder två tekniker:
+
+- **ESLint** hittar fel och inkonsekvent kod innan koden körs, till exempel oanvända variabler eller felaktigt använda React-hooks.
+- **CI med GitHub Actions** kör alla Playwright-tester automatiskt vid varje push till en pull request mot `main`. Det är viktigt här, eftersom allt som slås ihop med `main` publiceras direkt på jenniemodd.se via Vercel. CI ser till att kod med röda tester inte når besökarna.
+
+### AI-användning
+
+Jag använde Claude som handledare när jag lärde mig Playwright. Claude förklarade koden, hjälpte mig skriva testerna och hittade buggen i telefonvalideringen när vi gick igenom formuläret.
+
+Allt fungerade inte direkt. Testet *Skickar formuläret och visar ett tack* var grönt hos mig men rött i GitHub Actions. Mocken av Formspree svarade med `{ ok: true }`, men Formspree-biblioteket räknar bara svaret som lyckat om det innehåller fältet `next`. Det första förslaget på lösning, att lägga till CORS-rubriker, löste inte problemet. Felet hittades först när vi läste bibliotekets källkod, och jag ändrade svaret till `{ ok: true, next: '...' }`.
+
+Lärdomen är att en mock måste se ut som det riktiga svaret. Annars testar man något som aldrig händer i verkligheten. Det visade också varför CI behövs: ett test som är grönt lokalt kan vara rött i en annan miljö.
+
 ## Reflektion
 
 Det här är mitt första React-projekt, vilket har varit superroligt. Jag trivs verkligen med *learn by doing* och har fått en bättre förståelse för hur komponenter hänger ihop. Jag tycker alltid att det är roligt att börja med ett projekt från grunden, eftersom grundstruktur, design och upplägg skapar helheten och underlättar arbetet framåt.
