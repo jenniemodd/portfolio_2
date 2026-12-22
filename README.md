@@ -287,4 +287,4 @@ Jag har livesatt den i vercel, men även kopplat på en domän som jag köpt via
 - **Liveversion:** [jenniemodd.se](https://jenniemodd.se)
 - **GitHub:** [Lägg till länk till repository](https://github.com/jenniemodd/portfolio_2)
 
-🎥 **Videodemo:** [Se hur testerna körs och hur buggen hittades och rättades](https://www.loom.com/share/c1717abce23a4b2b8a4b264cb46ee271)
+🎥 **Videodemo:** [Se hur testerna körs](https://www.loom.com/share/c1717abce23a4b2b8a4b264cb46ee271)
