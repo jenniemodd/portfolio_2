@@ -261,6 +261,7 @@ Jag använder två tekniker:
 - **ESLint** hittar fel och inkonsekvent kod innan koden körs, till exempel oanvända variabler eller felaktigt använda React-hooks.
 - **CI med GitHub Actions** kör alla Playwright-tester automatiskt vid varje push till en pull request mot `main`. Det är viktigt här, eftersom allt som slås ihop med `main` publiceras direkt på jenniemodd.se via Vercel. CI ser till att kod med röda tester inte når besökarna.
 
+
 ### AI-användning
 
 Jag använde Claude som handledare när jag lärde mig Playwright. Claude förklarade koden, hjälpte mig skriva testerna och hittade buggen i telefonvalideringen när vi gick igenom formuläret.
@@ -285,3 +286,5 @@ Jag har livesatt den i vercel, men även kopplat på en domän som jag köpt via
 
 - **Liveversion:** [jenniemodd.se](https://jenniemodd.se)
 - **GitHub:** [Lägg till länk till repository](https://github.com/jenniemodd/portfolio_2)
+
+🎥 **Videodemo:** [Se hur testerna körs och hur buggen hittades och rättades](https://www.loom.com/share/c1717abce23a4b2b8a4b264cb46ee271)
